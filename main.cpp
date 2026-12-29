@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <string>
 #include <sstream>
@@ -102,6 +101,32 @@ void listBooks(const int bookID[],
     }
 }
 
+// Member 3: Show Summary using const pointers
+void showSummary(const int *statusPtr, int count, const int *capacityPtr)
+{
+    int available = 0;
+    int borrowed = 0;
+
+    for (int i = 0; i < count; i++)
+    {
+        if (*(statusPtr + i) == 0)
+            available++;
+        else
+            borrowed++;
+    }
+
+    int cap = (capacityPtr != nullptr) ? *capacityPtr : CAPACITY;
+    int remaining = cap - count;
+    if (remaining < 0)
+        remaining = 0;
+
+    cout << "\n--- Library Summary ---\n";
+    cout << "Total Books    : " << count << " / " << cap << "\n";
+    cout << "Available Books: " << available << "\n";
+    cout << "Borrowed Books : " << borrowed << "\n";
+    cout << "Remaining Slots: " << remaining << "\n";
+}
+
 // Display main menu
 void showMenu()
 {
@@ -166,8 +191,7 @@ int main()
                 break;
 
             case 6:
-                // Member 3: Show Summary
-                cout << "Not implemented yet.\n";
+                showSummary(status, count, &CAPACITY);
                 break;
 
             case 0:
