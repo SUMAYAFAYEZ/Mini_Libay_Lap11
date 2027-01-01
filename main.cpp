@@ -1,14 +1,18 @@
+
 #include <iostream>
 #include <string>
 #include <sstream>
 using namespace std;
+
 // Member 1: Storage and Main Menu
 // Name: Sumaya Abo Elqare
 // Student ID: 220250797
 // Lab 11 - Option B: Mini Library
+
 const int CAPACITY = 20;
 const int STATUS_AVAILABLE = 0;
-const int STATUS_BORROWED  = 1;
+const int STATUS_BORROWED = 1;
+
 bool readNumber(int &number)
 {
     string input;
@@ -20,6 +24,8 @@ bool readNumber(int &number)
 
     return (ss >> number) && !(ss >> extra);
 }
+
+// Member 2: Search and Pointers
 int findBookIndex(const int bookID[], int count, int targetId)
 {
     for (int i = 0; i < count; i++)
@@ -29,6 +35,7 @@ int findBookIndex(const int bookID[], int count, int targetId)
     }
     return -1;
 }
+
 bool updateLoanStatus(int* statusPtr, int expectedStatus, int newStatus)
 {
     if (statusPtr == nullptr)
@@ -40,6 +47,8 @@ bool updateLoanStatus(int* statusPtr, int expectedStatus, int newStatus)
     *statusPtr = newStatus;
     return true;
 }
+
+// Member 1: Add Book
 void addBook(int bookID[], string title[],
              int status[], int &count)
 {
@@ -50,7 +59,6 @@ void addBook(int bookID[], string title[],
     }
 
     int id;
-
     cout << "Enter book ID: ";
 
     if (!readNumber(id) || id <= 0)
@@ -58,6 +66,7 @@ void addBook(int bookID[], string title[],
         cout << "Invalid book ID!\n";
         return;
     }
+
     if (findBookIndex(bookID, count, id) != -1)
     {
         cout << "Book ID already exists!\n";
@@ -65,7 +74,6 @@ void addBook(int bookID[], string title[],
     }
 
     string bookTitle;
-
     cout << "Enter book title: ";
     getline(cin, bookTitle);
 
@@ -83,6 +91,8 @@ void addBook(int bookID[], string title[],
 
     cout << "Book added successfully!\n";
 }
+
+// Member 1: Display Books
 void listBooks(const int bookID[],
                const string title[],
                const int status[], int count)
@@ -109,6 +119,8 @@ void listBooks(const int bookID[],
         cout << endl;
     }
 }
+
+// Member 2: Find Book
 void findBook(const int bookID[],
               const string title[],
               const int status[], int count)
@@ -121,6 +133,7 @@ void findBook(const int bookID[],
 
     int id;
     cout << "Enter book ID to search: ";
+
     if (!readNumber(id) || id <= 0)
     {
         cout << "Invalid book ID!\n";
@@ -128,6 +141,7 @@ void findBook(const int bookID[],
     }
 
     int idx = findBookIndex(bookID, count, id);
+
     if (idx == -1)
     {
         cout << "Book not found!\n";
@@ -137,9 +151,12 @@ void findBook(const int bookID[],
     cout << "Found -> ID: " << bookID[idx]
          << " | Title: " << title[idx]
          << " | Status: "
-         << (status[idx] == STATUS_AVAILABLE ? "Available" : "Borrowed")
+         << (status[idx] == STATUS_AVAILABLE
+             ? "Available" : "Borrowed")
          << "\n";
 }
+
+// Member 2: Borrow Book
 void borrowBook(const int bookID[],
                 const string title[],
                 int status[], int count)
@@ -152,6 +169,7 @@ void borrowBook(const int bookID[],
 
     int id;
     cout << "Enter book ID to borrow: ";
+
     if (!readNumber(id) || id <= 0)
     {
         cout << "Invalid book ID!\n";
@@ -159,6 +177,7 @@ void borrowBook(const int bookID[],
     }
 
     int idx = findBookIndex(bookID, count, id);
+
     if (idx == -1)
     {
         cout << "Book not found!\n";
@@ -166,14 +185,21 @@ void borrowBook(const int bookID[],
     }
 
     int* statusPtr = &status[idx];
-    if (!updateLoanStatus(statusPtr, STATUS_AVAILABLE, STATUS_BORROWED))
+
+    if (!updateLoanStatus(statusPtr,
+                          STATUS_AVAILABLE,
+                          STATUS_BORROWED))
     {
-        cout << "Borrow rejected: Book \"" << title[idx] << "\" is already borrowed!\n";
+        cout << "Borrow rejected: Book \""
+             << title[idx]
+             << "\" is already borrowed!\n";
         return;
     }
 
     cout << "Borrow " << id << ": OK\n";
 }
+
+// Member 2: Return Book
 void returnBook(const int bookID[],
                 const string title[],
                 int status[], int count)
@@ -186,6 +212,7 @@ void returnBook(const int bookID[],
 
     int id;
     cout << "Enter book ID to return: ";
+
     if (!readNumber(id) || id <= 0)
     {
         cout << "Invalid book ID!\n";
@@ -193,6 +220,7 @@ void returnBook(const int bookID[],
     }
 
     int idx = findBookIndex(bookID, count, id);
+
     if (idx == -1)
     {
         cout << "Book not found!\n";
@@ -200,14 +228,53 @@ void returnBook(const int bookID[],
     }
 
     int* statusPtr = &status[idx];
-    if (!updateLoanStatus(statusPtr, STATUS_BORROWED, STATUS_AVAILABLE))
+
+    if (!updateLoanStatus(statusPtr,
+                          STATUS_BORROWED,
+                          STATUS_AVAILABLE))
     {
-        cout << "Return rejected: Book \"" << title[idx] << "\" is already available!\n";
+        cout << "Return rejected: Book \""
+             << title[idx]
+             << "\" is already available!\n";
         return;
     }
 
     cout << "Return " << id << ": OK\n";
 }
+
+// Member 3: Show Summary using const pointers
+void showSummary(const int *statusPtr,
+                 int count,
+                 const int *capacityPtr)
+{
+    int available = 0;
+    int borrowed = 0;
+
+    for (int i = 0; i < count; i++)
+    {
+        if (*(statusPtr + i) == STATUS_AVAILABLE)
+            available++;
+        else
+            borrowed++;
+    }
+
+    int cap = (capacityPtr != nullptr)
+              ? *capacityPtr : CAPACITY;
+
+    int remaining = cap - count;
+
+    if (remaining < 0)
+        remaining = 0;
+
+    cout << "\n--- Library Summary ---\n";
+    cout << "Total Books    : " << count
+         << " / " << cap << "\n";
+    cout << "Available Books: " << available << "\n";
+    cout << "Borrowed Books : " << borrowed << "\n";
+    cout << "Remaining Slots: " << remaining << "\n";
+}
+
+// Member 1: Display Main Menu
 void showMenu()
 {
     cout << "\n===== MINI LIBRARY =====\n";
@@ -246,32 +313,27 @@ int main()
         switch (choice)
         {
             case 1:
-                addBook(bookID, title,
-                        status, count);
+                addBook(bookID, title, status, count);
                 break;
 
             case 2:
-                listBooks(bookID, title,
-                          status, count);
+                listBooks(bookID, title, status, count);
                 break;
 
             case 3:
-                findBook(bookID, title,
-                         status, count);
+                findBook(bookID, title, status, count);
                 break;
 
             case 4:
-                borrowBook(bookID, title,
-                           status, count);
+                borrowBook(bookID, title, status, count);
                 break;
 
             case 5:
-                returnBook(bookID, title,
-                           status, count);
+                returnBook(bookID, title, status, count);
                 break;
 
             case 6:
-                cout << "Not implemented yet.\n";
+                showSummary(status, count, &CAPACITY);
                 break;
 
             case 0:
