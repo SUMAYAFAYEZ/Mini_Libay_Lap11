@@ -2,6 +2,10 @@
 #include <string>
 #include <sstream>
 using namespace std;
+// Member 1: Storage and Main Menu
+// Name: Sumaya Abo Elqare
+// Student ID: 220250797
+// Lab 11 - Option B: Mini Library
 const int CAPACITY = 20;
 const int STATUS_AVAILABLE = 0;
 const int STATUS_BORROWED  = 1;
